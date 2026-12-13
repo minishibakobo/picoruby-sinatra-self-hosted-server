@@ -18,7 +18,7 @@ conf.gembox "minimum"
 conf.gem core: "picoruby-bin-picoruby"
 conf.gem github: "bash0C7/picoruby-securerandom", branch: "main"
 conf.gem github: "udzura/picoruby-sinatra-covers"
-conf.gem github: "bash0C7/picoruby-sinatra-self-hosted-server", branch: "main"
+conf.gem github: "minishibakobo/picoruby-sinatra-self-hosted-server", branch: "main"
 ```
 
 The order matters, and these must not come before this gem:
