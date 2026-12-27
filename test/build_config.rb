@@ -11,7 +11,7 @@ MRuby::Build.new("sinatra-test") do |conf|
 
   conf.gembox "mruby-posix"
   conf.gembox "minimum"
-  conf.gem github: "minishibakobo/picoruby-securerandom", checksum_hash: "78980f710a726ad33249df809f8009b70c4af96f"
+  conf.gem github: "minishibakobo/picoruby-securerandom", checksum_hash: "40fa25f0b09126be7d5141e5e54984e3bbdd5939"
   conf.gem github: "udzura/picoruby-sinatra-covers", checksum_hash: "e7912a63fd8fb2b4d6784aa86c37eca6388ed0cc"
   # picoruby-sinatra-covers takes the head of these two when the config names no commit. They come after it: it says
   # where PicoRuby has the mruby gems that all three depend on
