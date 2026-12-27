@@ -2,7 +2,7 @@
 
 Self-hosted Sinatra (`App.run!`) for
 [PicoRuby](https://github.com/picoruby/picoruby), on top of
-[picobrick](https://github.com/bash0C7/picobrick).
+[picobrick](https://github.com/minishibakobo/picobrick).
 
 [`picoruby-sinatra-covers`](https://github.com/udzura/picoruby-sinatra-covers)
 brings Sinatra 4.2.1's `Sinatra::Base` to PicoRuby and leaves the
@@ -16,10 +16,18 @@ In your PicoRuby build config:
 conf.gembox "mruby-posix"
 conf.gembox "minimum"
 conf.gem core: "picoruby-bin-picoruby"
-conf.gem github: "bash0C7/picoruby-securerandom", branch: "main"
-conf.gem github: "udzura/picoruby-sinatra-covers"
-conf.gem github: "minishibakobo/picoruby-sinatra-self-hosted-server", branch: "main"
+conf.gem github: "minishibakobo/picoruby-securerandom", checksum_hash: "<commit>"
+conf.gem github: "udzura/picoruby-sinatra-covers", checksum_hash: "<commit>"
+conf.gem github: "udzura/mruby-rack", checksum_hash: "<commit>"
+conf.gem github: "udzura/mruby-mustermann", checksum_hash: "<commit>"
+conf.gem github: "minishibakobo/picoruby-sinatra-self-hosted-server", checksum_hash: "<commit>"
 ```
+
+PicoRuby does not lock a gem that names no commit: each build from the start
+takes the head of its branch. `test/build_config.rb` is a complete build config
+with the commits this gem is tested with. `mruby-rack` and `mruby-mustermann`
+are dependencies of `picoruby-sinatra-covers`, listed after it to name their
+commits.
 
 The order matters, and these must not come before this gem:
 
@@ -34,7 +42,10 @@ The order matters, and these must not come before this gem:
 calls `SecureRandom.hex` while it loads.
 
 This gem depends on `picoruby-sinatra-covers`, `picoruby-picobrick` (fetched from
-GitHub), `mruby-errno`, and `mruby-io`.
+GitHub at the commit in `mrbgem.rake`), `mruby-errno`, and `mruby-io`. To use
+another picobrick, name it in the build config after this gem
+with `conf.gem`: a gem in the build config takes the place of a dependency's
+default.
 
 ## Usage
 
@@ -65,8 +76,6 @@ its own `set`:
 | `server` | `%w[picobrick]` |
 | `traps` | `false` (PicoRuby's `Kernel` has no `at_exit`) |
 
-It also defines `Kernel#warn` (writing to `$stderr`) when the VM has none.
-
 ## Bundled: picoruby-loaderror-reset
 
 `picoruby-require` defines `LoadError < StandardError` unconditionally,
@@ -74,6 +83,23 @@ after `picoruby-sinatra-covers` has defined its own `LoadError`, which ends
 in a superclass mismatch. `sub/picoruby-loaderror-reset` removes the
 `LoadError` constant between the two. This gem places it right after
 `picoruby-sinatra-covers` through its dependency order.
+
+## Development
+
+The test needs git, a C compiler, OpenSSL and the CRuby in `.ruby-version`.
+
+```sh
+rake test
+```
+
+[picorake](https://github.com/minishibakobo/picorake) runs the same tasks. It
+builds PicoRuby at the commit in `test/run.rb` with `test/build_config.rb` in
+`vendor/`, serves `test/app.rb` with `App.run!`, and checks the answers. PicoRuby
+is built again when the content of what it is made from changes. `PORT` names the
+port when 45670 is in use.
+
+`bundle install` and `rake lint` check the code that CRuby runs with RuboCop's
+Lint.
 
 ## License
 
