@@ -5,14 +5,3 @@
 #   仕掛けるが、PicoRubyのKernelには`at_exit`が無い(終了時にblockを走らせる口が無い)
 Sinatra::Base.set :server, %w[picobrick]
 Sinatra::Base.set :traps, false
-
-# CRubyのKernel#warn。`run!`が起動の知らせ(`== Sinatra ... has taken the stage ...`)に使う。
-# VMのKernelに無いときだけ定義する
-module Kernel
-  unless Kernel.respond_to?(:warn, true)
-    def warn(*messages, uplevel: nil, category: nil)
-      messages.each { |message| $stderr.puts(message) }
-      nil
-    end
-  end
-end
