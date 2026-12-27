@@ -1,0 +1,25 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+      - uses: actions/cache@v5
+        with:
+          path: vendor
+          key: vm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.ruby-version', 'mrbgem.rake', 'mrblib/**', 'src/**', 'test/**', 'sub/**') }}
+          restore-keys: vm-${{ runner.os }}-${{ runner.arch }}-
+      - run: rake lint test
